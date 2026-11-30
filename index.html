@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Математика">
+<title>Математика 5–6 класс</title>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#ffffff; --text:#1c1c1e; --text2:#6e6e73;
+  --accent:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+  --line:#e5e5ea; --cellw:22px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000; --card:#1c1c1e; --text:#ffffff; --text2:#98989d;
+    --accent:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
+    --line:#2c2c2e;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  background:var(--bg); color:var(--text);
+  -webkit-text-size-adjust:100%;
+  display:flex; flex-direction:column;
+  height:100vh; height:100dvh; overflow:hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---------- header ---------- */
+header{
+  flex-shrink:0; padding:10px 16px 6px; text-align:center;
+}
+header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px}
+header p{margin:2px 0 0;font-size:12px;color:var(--text2)}
+
+/* ---------- tabs ---------- */
+.tabs{
+  flex-shrink:0; display:flex; gap:6px; padding:6px 12px 10px;
+}
+.tab{
+  flex:1; border:none; background:var(--card); color:var(--text2);
+  font-size:14px; font-weight:600; padding:9px 4px; border-radius:11px;
+  font-family:inherit; transition:.18s;
+}
+.tab.active{background:var(--accent); color:#fff; box-shadow:0 2px 10px rgba(0,122,255,.35)}
+.tab:active{transform:scale(.97)}
+
+/* ---------- panels ---------- */
+main{flex:1; min-height:0; display:flex; flex-direction:column;}
+.panel{display:none; flex:1; min-height:0; flex-direction:column}
+.panel.active{display:flex}
+
+/* ---------- scroll area ---------- */
+.scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 12px 12px;}
+
+/* ---------- calculator display ---------- */
+.display{
+  background:var(--card); border-radius:16px; padding:16px 18px;
+  margin-bottom:10px; min-height:86px;
+  display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-end;
+}
+.expr{
+  font-size:34px; font-weight:600; letter-spacing:-.5px; line-height:1.15;
+  word-break:break-all; text-align:right; font-variant-numeric:tabular-nums;
+}
+.expr.small{font-size:22px}
+
+/* ---------- keypad ---------- */
+.keypad{
+  flex-shrink:0; display:grid; grid-template-columns:repeat(4,1fr);
+  gap:8px; padding:8px 12px 12px;
+}
+.key{
+  border:none; font-family:inherit; font-size:23px; font-weight:500;
+  height:58px; border-radius:14px; background:var(--card); color:var(--text);
+  transition:transform .06s, filter .12s; display:flex; align-items:center; justify-content:center;
+  font-variant-numeric:tabular-nums;
+}
+.key:active{transform:scale(.94); filter:brightness(.9)}
+.key.op{background:var(--accent); color:#fff; font-weight:600}
+.key.fn{background:var(--line); color:var(--text); font-size:19px; font-weight:600}
+.key.eq{background:var(--green); color:#fff; font-weight:700}
+.key.zero{grid-column:span 2}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card); border-radius:16px; padding:14px 16px; margin-bottom:10px;
+}
+.card h3{
+  margin:0 0 10px; font-size:13px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.6px; color:var(--text2);
+}
+.card .answer-line{
+  font-size:26px; font-weight:700; color:var(--green); letter-spacing:-.3px;
+  word-break:break-all;
+}
+.note{font-size:13px; color:var(--text2); line-height:1.45; margin:6px 0}
+.eqline{
+  font-family:var(--mono); font-size:17px; line-height:1.6;
+  word-break:break-word; margin:4px 0;
+}
+.eq-work{display:flex;flex-direction:column;gap:12px}
+.eq-step{padding:0 0 10px;border-bottom:1px solid var(--line)}
+.eq-step:last-child{border-bottom:0;padding-bottom:0}
+.eq-step-title{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:3px}
+.eq-step .eqline{font-size:20px;font-weight:700;white-space:normal;overflow-wrap:anywhere;margin:5px 0 0 12px}
+.eq-step .colwrap{margin:6px 0 0 12px}
+.eq-step .divpre{margin:6px 0 0 12px}
+.err{color:var(--red); font-size:14px; line-height:1.5}
+
+/* ---------- column table ---------- */
+.colwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; padding:6px 0}
+.ctable{
+  display:inline-flex; flex-direction:column; align-items:flex-start;
+  font-family:var(--mono); font-variant-numeric:tabular-nums;
+  font-size:21px; line-height:1.15;
+}
+.crow{display:flex; align-items:flex-end; width:calc(var(--cols) * var(--cellw));}
+.ccell{width:var(--cellw); text-align:center; flex:0 0 var(--cellw); white-space:nowrap;}
+.ccell.mark{font-size:13px; color:var(--red); font-weight:700; line-height:1;}
+.ccell.op{color:var(--accent); font-weight:700}
+.ccell.res{font-weight:700; color:var(--green)}
+.ccell.struck{text-decoration:line-through; text-decoration-thickness:2px; color:var(--text2)}
+.ruler{display:block; width:100%; height:2px; background:currentColor; margin:4px 0; border-radius:1px;}
+
+/* ---------- division pre ---------- */
+.divpre{
+  display:block; width:max-content; min-width:100%;
+  font-family:var(--mono); font-size:21px; line-height:1.35;
+  font-variant-numeric:tabular-nums; white-space:pre;
+  overflow-x:auto; margin:0; padding:8px 4px;
+  -webkit-overflow-scrolling:touch;
+}
+/* Все арифметические действия оформляются в едином школьном виде. */
+.colwrap{max-width:100%; overflow-x:auto; overscroll-behavior-x:contain}
+.ctable{font-size:22px; line-height:1.25}
+
+/* ---------- equation input ---------- */
+.eq-input{
+  width:100%; border:1.5px solid var(--line); background:var(--card); color:var(--text);
+  border-radius:14px; padding:14px 16px; font-size:22px; font-family:var(--mono);
+  outline:none; -webkit-appearance:none; font-variant-numeric:tabular-nums;
+}
+.eq-input:focus{border-color:var(--accent)}
+.symrow{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
+.sym{
+  flex:1; min-width:44px; border:none; background:var(--card); color:var(--text);
+  font-family:var(--mono); font-size:19px; font-weight:600; padding:11px 0;
+  border-radius:11px; transition:transform .06s;
+}
+.sym:active{transform:scale(.94); filter:brightness(.9)}
+.sym.primary{background:var(--accent); color:#fff}
+.examples{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.ex{
+  border:none; background:var(--card); color:var(--accent);
+  font-family:var(--mono); font-size:14px; padding:8px 11px;
+  border-radius:10px; font-weight:600;
+}
+.ex:active{filter:brightness(.9)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Математика 5–6 класс</h1>
+  <p>Столбиком · по шагам</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="calc">Примеры</button>
+  <button class="tab" data-tab="eq">Уравнения</button>
+</div>
+
+<main>
+  <!-- ================= CALC ================= -->
+  <section class="panel active" id="panel-calc">
+    <div class="scroll">
+      <div class="display">
+        <div class="expr" id="calc-expr">0</div>
+      </div>
+      <div id="calc-results"></div>
+    </div>
+<div class="keypad">
+  <button class="key fn" data-k="C">C</button>
+  <button class="key fn" data-k="back">⌫</button>
+  <button class="key fn" data-k="(">(</button>
+  <button class="key fn" data-k=")">)</button>
+  <button class="key" data-k="7">7</button>
+  <button class="key" data-k="8">8</button>
+  <button class="key" data-k="9">9</button>
+  <button class="key op" data-k="÷">÷</button>
+  <button class="key" data-k="4">4</button>
+  <button class="key" data-k="5">5</button>
+  <button class="key" data-k="6">6</button>
+  <button class="key op" data-k="×">×</button>
+  <button class="key" data-k="1">1</button>
+  <button class="key" data-k="2">2</button>
+  <button class="key" data-k="3">3</button>
+  <button class="key op" data-k="−">−</button>
+  <button class="key" data-k="0">0</button>
+  <button class="key" data-k=".">.</button>
+  <button class="key op" data-k="+">+</button>
+  <button class="key eq" data-k="=">=</button>
+</div>
+  </section>
+
+  <!-- ================= EQUATION ================= -->
+  <section class="panel" id="panel-eq">
+    <div class="scroll">
+      <div class="card">
+        <h3>Введите уравнение</h3>
+        <input id="eq-input" class="eq-input" type="text" inputmode="text"
+               autocomplete="off" autocorrect="off" autocapitalize="off"
+               spellcheck="false" enterkeyhint="done" placeholder="3x + 5 = 20" value="3x + 5 = 20">
+        <div class="symrow">
+          <button class="sym" data-s="x">x</button>
+          <button class="sym" data-s="+">+</button>
+          <button class="sym" data-s="−">−</button>
+          <button class="sym" data-s="×">×</button>
+          <button class="sym" data-s="÷">÷</button>
+          <button class="sym" data-s="(">(</button>
+          <button class="sym" data-s=")">)</button>
+          <button class="sym" data-s="=">=</button>
+        </div>
+        <div class="symrow" style="margin-top:10px">
+          <button class="sym primary" id="eq-solve">Решить</button>
+        </div>
+        <div class="examples">
+          <button class="ex">3x + 5 = 20</button>
+          <button class="ex">2(x − 3) = 10</button>
+          <button class="ex">5x − 8 = 2x + 7</button>
+          <button class="ex">x÷2 + 3 = 7</button>
+        </div>
+      </div>
+      <div id="eq-results"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   ОБЩИЕ УТИЛИТЫ
+   ========================================================= */
+const MINUS = '−';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fmtNum(n){
+  if (!isFinite(n)) return '—';
+  if (Math.abs(n) < 1e-12) n = 0;
+  if (Number.isInteger(n)) return String(n);
+  let s = n.toFixed(10).replace(/0+$/,'').replace(/\.$/,'');
+  return s;
+}
+function dispNum(n){ return fmtNum(n).replace(/-/g, MINUS); }
+
+/* ---------- разбор чисел ---------- */
+function splitNum(str){
+  str = String(str).trim().replace(',', '.').replace(MINUS, '-');
+  let neg = false;
+  if (str[0] === '-'){ neg = true; str = str.slice(1); }
+  const dot = str.indexOf('.');
+  let ip, fp;
+  if (dot >= 0){ ip = str.slice(0,dot); fp = str.slice(dot+1); }
+  else { ip = str; fp = ''; }
+  ip = ip.replace(/^0+(?=\d)/, '');
+  if (ip === '') ip = '0';
+  return { neg, int: ip, frac: fp };
+}
+
+function padNums(A, B){
+  const fLen = Math.max(A.frac.length, B.frac.length);
+  const iLen = Math.max(A.int.length, B.int.length);
+  return {
+    iLen, fLen,
+    aPad: iLen - A.int.length,
+    bPad: iLen - B.int.length,
+    a: A.int.padStart(iLen,'0') + A.frac.padEnd(fLen,'0'),
+    b: B.int.padStart(iLen,'0') + B.frac.padEnd(fLen,'0')
+  };
+}
+
+function makeCells(str, iLen, fLen){
+  const cells = [];
+  for (let i=0;i<iLen;i++) cells.push(str[i]);
+  if (fLen > 0){
+    cells.push('.');
+    for (let i=0;i<fLen;i++) cells.push(str[iLen+i]);
+  }
+  return cells;
+}
+
+function insertPoint(s, fracLen){
+  if (fracLen <= 0) return s;
+  s = s.padStart(fracLen + 1, '0');
+  return s.slice(0, s.length-fracLen) + '.' + s.slice(s.length-fracLen);
+}
+
+function digitsToStr(cells){
+  return cells.join('').replace(/^0+(?=\d)/, '');
+}
+function cleanNumStr(s){
+  if (s === '' || s === '.') return '0';
+  if (s.includes('.')) s = s.replace(/0+$/,'').replace(/\.$/,'');
+  return s === '' ? '0' : s;
+}
+
+function blankLeading(arr){
+  const out = arr.slice();
+  let i = 0;
+  while (i < out.length && out[i] === '0'){ out[i] = ''; i++; }
+  if (i < out.length && out[i] === '.'){
+    if (i > 0) out[i-1] = '0';
+  } else if (out.every(c => c === '' || c === '.')){
+    for (let j = out.length-1; j>=0; j--){
+      if (out[j] === ''){ out[j] = '0'; break; }
+    }
+  }
+  return out;
+}
+
+/* ---------- сравнение по модулю ---------- */
+function cmpAbs(aStr, bStr){
+  const A = splitNum(aStr), B = splitNum(bStr);
+  const p = padNums(A, B);
+  if (p.a < p.b) return -1;
+  if (p.a > p.b) return 1;
+  return 0;
+}
+
+/* =========================================================
+   СЛОЖЕНИЕ СТОЛБИКОМ
+   ========================================================= */
+function addColumns(cA, cB){
+  const n = cA.length;
+  const res = new Array(n).fill('');
+  const car = new Array(n).fill('');
+  let carry = 0;
+  for (let i=n-1;i>=0;i--){
+    if (cA[i] === '.'){ res[i] = '.'; continue; }
+    car[i] = carry ? String(carry) : '';
+    const s = (+cA[i]) + (+cB[i]) + carry;
+    res[i] = String(s % 10);
+    carry = Math.floor(s/10);
+  }
+  return { res, car, carry };
+}
+
+function renderAddition(xStr, yStr, negResult){
+  const A = splitNum(xStr), B = splitNum(yStr);
+  const { iLen, fLen, aPad, bPad, a, b } = padNums(A, B);
+  let cA = makeCells(a, iLen, fLen);
+  let cB = makeCells(b, iLen, fLen);
+  let n = cA.length;
+  let { res, car, carry } = addColumns(cA, cB);
+
+  let extra = 0;
+  if (carry > 0){
+    cA.unshift(''); cB.unshift('');
+    res.unshift(String(carry)); car.unshift('');
+    n++; extra = 1;
+  }
+  for (let i=0;i<aPad+extra;i++) cA[i] = '';
+  for (let i=0;i<bPad+extra;i++) cB[i] = '';
+
+  const resRaw = res.slice();
+  const cols = n + 1;
+  const rows = [];
+  rows.push({ cells: ['', ...car.map(c => ({t:c, c:'mark'}))] });
+  rows.push({ cells: ['', ...cA] });
+  rows.push({ cells: [{t:'+', c:'op'}, ...cB] });
+  rows.push({ rule: true });
+  rows.push({ cells: ['', ...blankLeading(res).map(c => ({t:c, c:'res'}))] });
+
+  let ans = cleanNumStr(digitsToStr(resRaw));
+  if (negResult && ans !== '0') ans = '-' + ans;
+
+  return { html: colTable(rows, cols), answer: ans };
+}
+
+/* =========================================================
+   ВЫЧИТАНИЕ СТОЛБИКОМ
+   ========================================================= */
+function subColumns(cA, cB){
+  const n = cA.length;
+  const res = new Array(n).fill('');
+  const mark = new Array(n).fill('');
+  const struck = new Array(n).fill(false);
+  let borrow = 0;
+  for (let i=n-1;i>=0;i--){
+    if (cA[i] === '.'){ res[i] = '.'; continue; }
+    const bot = +cB[i];
+    const orig = +cA[i];
+    let top = orig;
+    if (borrow) top -= 1;
+    let used;
+    if (top < bot){
+      used = top + 10;
+      borrow = 1;
+      mark[i] = String(used);
+      struck[i] = true;
+    } else {
+      borrow = 0;
+      used = top;
+      if (top !== orig){ mark[i] = String(top); struck[i] = true; }
+    }
+    res[i] = String(used - bot);
+  }
+  return { res, mark, struck };
+}
+
+function renderSubtraction(xStr, yStr, negResult){
+  const A = splitNum(xStr), B = splitNum(yStr);
+  const { iLen, fLen, aPad, bPad, a, b } = padNums(A, B);
+  let cA = makeCells(a, iLen, fLen);
+  let cB = makeCells(b, iLen, fLen);
+  const n = cA.length;
+  const { res, mark, struck } = subColumns(cA, cB);
+
+  const dispA = cA.slice(), dispB = cB.slice();
+  for (let i=0;i<aPad;i++) dispA[i] = '';
+  for (let i=0;i<bPad;i++) dispB[i] = '';
+
+  const resRaw = res.slice();
+  const cols = n + 1;
+  const rows = [];
+  rows.push({ cells: ['', ...mark.map(m => ({t:m, c:'mark'}))] });
+  rows.push({ cells: ['', ...dispA.map((c,i) => ({t:c, c: struck[i] ? 'struck' : ''}))] });
+  rows.push({ cells: [{t:MINUS, c:'op'}, ...dispB] });
+  rows.push({ rule: true });
+  rows.push({ cells: ['', ...blankLeading(res).map(c => ({t:c, c:'res'}))] });
+
+  let ans = cleanNumStr(digitsToStr(resRaw));
+  if (negResult && ans !== '0') ans = '-' + ans;
+
+  return { html: colTable(rows, cols), answer: ans };
+}
+
+/* =========================================================
+   УМНОЖЕНИЕ СТОЛБИКОМ
+   ========================================================= */
+function renderMultiplication(aStr, bStr){
+  const A = splitNum(aStr), B = splitNum(bStr);
+  const aDigits = A.int + A.frac;
+  const bDigits = B.int + B.frac;
+  const la = aDigits.length, lb = bDigits.length;
+  const aArr = aDigits.split('').map(Number);
+  const bArr = bDigits.split('').map(Number);
+
+  const partials = [];
+  for (let k=0;k<lb;k++){
+    const d = bArr[lb-1-k];
+    let carry = 0;
+    const out = new Array(la).fill(0);
+    for (let i=la-1;i>=0;i--){
+      const p = aArr[i]*d + carry;
+      out[i] = p % 10;
+      carry = Math.floor(p/10);
+    }
+    let s = (carry > 0 ? String(carry) : '') + out.join('');
+    s = s.replace(/^0+(?=\d)/, '');
+    if (s === '') s = '0';
+    partials.push({ str: s, shift: k });
+  }
+
+  const prod = BigInt(aDigits) * BigInt(bDigits);
+  const fracLen = A.frac.length + B.frac.length;
+  const prodDisp = insertPoint(prod.toString(), fracLen);
+
+  const aDisp = A.int + (A.frac ? '.' + A.frac : '');
+  const bDisp = B.int + (B.frac ? '.' + B.frac : '');
+
+  const items = [];
+  items.push({ text: aDisp, shift: 0, kind: 'a' });
+  items.push({ text: bDisp, shift: 0, kind: 'b' });
+  if (lb > 1) for (const p of partials) items.push({ text: p.str, shift: p.shift, kind: 'p' });
+  items.push({ text: prodDisp, shift: 0, kind: 'r' });
+
+  let W = 0;
+  for (const it of items) W = Math.max(W, it.text.length + it.shift);
+  W += 1;
+
+  function place(text, shift){
+    const arr = new Array(W).fill('');
+    const start = W - shift - text.length;
+    for (let i=0;i<text.length;i++) arr[start+i] = text[i];
+    return arr;
+  }
+
+  const rows = [];
+  rows.push({ cells: place(aDisp, 0) });
+
+  const bRow = place(bDisp, 0);
+  const opPos = W - bDisp.length - 1;
+  if (opPos >= 0) bRow[opPos] = '×';
+  rows.push({ cells: bRow.map(c => ({t:c, c: c === '×' ? 'op' : ''})) });
+
+  rows.push({ rule: true });
+
+  if (lb > 1){
+    for (const p of partials){
+      rows.push({ cells: place(p.str, p.shift).map(c => ({t:c, c:'res'})) });
+    }
+    rows.push({ rule: true });
+  }
+  rows.push({ cells: place(prodDisp, 0).map(c => ({t:c, c:'res'})) });
+
+  const clean = cleanNumStr(prodDisp);
+  return { html: colTable(rows, W), answer: clean };
+}
+
+/* =========================================================
+   ДЕЛЕНИЕ УГОЛКОМ
+   ========================================================= */
+function renderDivision(aStr, bStr){
+  const A = splitNum(aStr), B = splitNum(bStr);
+
+  let aDigitsStr = A.int + A.frac;
+  let aFrac = A.frac.length;
+  let bDigitsStr = B.int + B.frac;
+  let bFrac = B.frac.length;
+  let note = '';
+
+  if (bFrac > 0){
+    const scale = 10n ** BigInt(bFrac);
+    const newA = BigInt(aDigitsStr) * scale;
+    const newB = BigInt(bDigitsStr);
+    let newAFrac = aFrac - bFrac;
+    let s = newA.toString();
+    if (newAFrac < 0){ s += '0'.repeat(-newAFrac); newAFrac = 0; }
+    const oldA = insertPoint(aDigitsStr, aFrac);
+    const oldB = insertPoint(bDigitsStr, bFrac);
+    aDigitsStr = s;
+    aFrac = newAFrac;
+    bDigitsStr = newB.toString();
+    note = `Делитель — десятичная дробь. Умножим делимое и делитель на ${scale}:\n`
+         + `${oldA} ÷ ${oldB} = ${insertPoint(aDigitsStr, aFrac)} ÷ ${bDigitsStr}`;
+  }
+
+  const dividendStr = insertPoint(aDigitsStr, aFrac);
+  const divisor = Number(bDigitsStr);
+  if (divisor === 0){
+    return { html: `<div class="err">На ноль делить нельзя</div>`, answer: '' };
+  }
+
+  const decIdx = dividendStr.indexOf('.');
+  const hasDot = decIdx >= 0;
+  const digits = dividendStr.replace('.', '');
+  const n = digits.length;
+  const fracStart = hasDot ? decIdx : n;
+
+  const colOf = [];
+  for (let i=0;i<n;i++){
+    colOf[i] = 1 + i + (hasDot && i >= decIdx ? 1 : 0);
+  }
+
+  let curStr = '', cur = 0, quotient = '', nextStart = 0, decPlaced = false;
+  const steps = [];
+
+  for (let i=0;i<n;i++){
+    if (curStr === '') nextStart = i;
+    curStr += digits[i];
+    cur = parseInt(curStr, 10);
+    if (quotient === '' && cur < divisor){
+      if (cur === 0) curStr = '';
+      continue;
+    }
+    if (!decPlaced && hasDot && i >= fracStart){
+      if (quotient === '') quotient = '0';
+      quotient += '.';
+      decPlaced = true;
+    }
+    const qd = Math.floor(cur / divisor);
+    quotient += qd;
+    const sub = qd * divisor;
+    const rem = cur - sub;
+    steps.push({ start: nextStart, endIdx: i, partial: curStr, qd, sub, rem });
+    if (rem === 0) curStr = '';
+    else { curStr = String(rem); nextStart = i - (curStr.length - 1); }
+  }
+
+  if (steps.length === 0){
+    return { html: `<div class="note">${esc(dividendStr)} меньше ${esc(bDigitsStr)} — целая часть равна 0.</div>`, answer: '0' };
+  }
+
+  const qStr = quotient || '0';
+  const divStr = bDigitsStr;
+  const divEnd = n + (hasDot ? 1 : 0);
+  const rightCol = divEnd + 2;
+  const ansCol = rightCol + 2;
+  const W = ansCol + Math.max(divStr.length, qStr.length) + 1;
+
+  const lines = [];
+  const newLine = () => { const a = new Array(W).fill(' '); lines.push(a); return a; };
+  const put = (line, col, str) => {
+    for (let i=0;i<str.length;i++){
+      const p = col + i;
+      if (p >= 0 && p < line.length) line[p] = str[i];
+    }
+  };
+
+  // line 0
+  let L = newLine();
+  put(L, 0, '_');
+  put(L, 1, dividendStr);
+  put(L, rightCol, '│');
+  put(L, ansCol, divStr);
+
+  // first subtraction + quotient
+  const s0 = steps[0];
+  const sub0 = String(s0.sub);
+  const end0 = colOf[s0.endIdx] - sub0.length + 1;
+  L = newLine();
+  put(L, end0, sub0);
+  put(L, rightCol, '│');
+  put(L, ansCol, qStr);
+
+  L = newLine();
+  put(L, end0, '─'.repeat(sub0.length));
+  put(L, rightCol, '│');
+
+  for (let k=1;k<steps.length;k++){
+    const s = steps[k];
+    const ss = String(s.sub);
+    const endC = colOf[s.endIdx];
+    const startC = endC - s.partial.length + 1;
+
+    L = newLine();
+    put(L, startC - 1, '_');
+    put(L, startC, s.partial);
+
+    L = newLine();
+    const subStart = endC - ss.length + 1;
+    put(L, subStart, ss);
+
+    L = newLine();
+    put(L, subStart, '─'.repeat(ss.length));
+  }
+
+  // final remainder
+  const last = steps[steps.length-1];
+  const remStr = String(last.rem);
+  const remEnd = colOf[last.endIdx];
+  L = newLine();
+  put(L, remEnd - remStr.length + 1, remStr);
+
+  let text = lines.map(l => l.join('').replace(/\s+$/, '')).join('\n');
+
+  const answer = quotient + (last.rem !== 0 ? ` (ост. ${last.rem})` : '');
+  const noteHtml = note ? `<div class="note">${esc(note).replace(/\n/g,'<br>')}</div>` : '';
+
+  return {
+    html: noteHtml + `<pre class="divpre">${esc(text)}</pre>`,
+    answer: answer
+  };
+}
+
+/* =========================================================
+   РЕНДЕР ТАБЛИЦЫ СТОЛБИКОМ
+   ========================================================= */
+function colTable(rows, cols){
+  let h = `<div class="colwrap"><div class="ctable" style="--cols:${cols}">`;
+  for (const r of rows){
+    if (r.rule){
+      h += `<div class="crow"><span class="ruler"></span></div>`;
+      continue;
+    }
+    h += '<div class="crow">';
+    for (let i=0;i<cols;i++){
+      const cell = r.cells[i];
+      let text = '', cls = '';
+      if (cell != null){
+        if (typeof cell === 'string') text = cell;
+        else { text = cell.t || ''; cls = cell.c || ''; }
+      }
+      h += `<span class="ccell ${cls}">${text === '' ? '&nbsp;' : esc(text)}</span>`;
+    }
+    h += '</div>';
+  }
+  return h + '</div></div>';
+}
+
+/* =========================================================
+   ГЛАВНЫЙ РАСЧЁТ ПРИМЕРА
+   ========================================================= */
+function renderBinaryStep(xStr, op, yStr){
+  const A = splitNum(xStr), B = splitNum(yStr);
+  const xAbs = A.int + (A.frac ? '.' + A.frac : '');
+  const yAbs = B.int + (B.frac ? '.' + B.frac : '');
+  if (op === '+' || op === '−' || op === '-'){
+    const isSub = op !== '+';
+    const bNeg = isSub ? !B.neg : B.neg;
+    let r;
+    if (A.neg === bNeg){
+      r = renderAddition(xAbs,yAbs,A.neg);
+    } else {
+      const c = cmpAbs(xAbs,yAbs);
+      if (c === 0) r = {html:'<div class="note">Противоположные числа дают 0.</div>',answer:'0'};
+      else if (c > 0) r = renderSubtraction(xAbs,yAbs,A.neg);
+      else r = renderSubtraction(yAbs,xAbs,bNeg);
+    }
+    return {html:`<div class="card"><h3>${isSub?'Вычитание':'Сложение'} столбиком</h3>${r.html}</div>`,answer:r.answer};
+  }
+  if (op === '×'){
+    const r=renderMultiplication(xAbs,yAbs);
+    const negative=A.neg !== B.neg;
+    return {html:`<div class="card"><h3>Умножение столбиком</h3>${r.html}</div>`,answer:(negative && r.answer!=='0'?'−':'')+r.answer};
+  }
+  if (Number(yStr) === 0) return {error:'На ноль делить нельзя'};
+  const r=renderDivision(xAbs,yAbs);
+  const negative=A.neg !== B.neg;
+  let answer=r.answer;
+  if (negative && answer && answer!=='0') answer='−'+answer;
+  return {html:`<div class="card"><h3>Деление уголком</h3>${r.html}</div>`,answer};
+}
+
+function tokenizeExpression(source){
+  const s=source.replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–—]/g,'-').replace(/[×·*]/g,'×').replace(/[÷:]/g,'÷');
+  const raw=[]; let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/[0-9.]/.test(c)){
+      let j=i, dots=0;
+      while(j<s.length && /[0-9.]/.test(s[j])){if(s[j]==='.') dots++; j++;}
+      if(dots>1) throw new Error('Проверьте запись десятичного числа');
+      raw.push({type:'num',value:s.slice(i,j)}); i=j;
+    } else if('+-×÷()'.includes(c)){raw.push({type:c,value:c});i++;}
+    else throw new Error('Недопустимый символ: '+c);
+  }
+  // Разрешаем запись вида 2(3+4) как 2×(3+4).
+  const tokens=[];
+  for(let k=0;k<raw.length;k++){
+    const prev=tokens[tokens.length-1], cur=raw[k];
+    if(prev && ((prev.type==='num'||prev.type===')') && cur.type==='(' || prev.type===')' && cur.type==='num')) tokens.push({type:'×',value:'×'});
+    tokens.push(cur);
+  }
+  return tokens;
+}
+
+function parseExpression(source){
+  const t=tokenizeExpression(source); let i=0;
+  function primary(){
+    if(t[i]?.type==='+' || t[i]?.type==='-'){
+      const sign=t[i++].type; const child=primary();
+      if(sign==='+') return child;
+      return {type:'unary',child,value:-child.value,shown:'−('+child.shown+')'};
+    }
+    if(t[i]?.type==='num'){
+      const token=t[i++]; const value=Number(token.value);
+      if(!Number.isFinite(value)) throw new Error('Ошибка в числе');
+      return {type:'num',value,shown:token.value};
+    }
+    if(t[i]?.type==='('){
+      i++; const node=addSub();
+      if(t[i]?.type!==')') throw new Error('Не закрыта скобка');
+      i++; return {...node,shown:'('+node.shown+')'};
+    }
+    throw new Error('Ожидалось число или скобка');
+  }
+  function mulDiv(){
+    let node=primary();
+    while(t[i]?.type==='×'||t[i]?.type==='÷'){
+      const op=t[i++].type, right=primary();
+      node={type:'bin',op,left:node,right,value:op==='×'?node.value*right.value:node.value/right.value,shown:`${node.shown} ${op} ${right.shown}`};
+      if(op==='÷'&&right.value===0) throw new Error('На ноль делить нельзя');
+    }
+    return node;
+  }
+  function addSub(){
+    let node=mulDiv();
+    while(t[i]?.type==='+'||t[i]?.type==='-'){
+      const raw=t[i++].type, op=raw==='-'?'−':'+', right=mulDiv();
+      node={type:'bin',op,left:node,right,value:op==='+'?node.value+right.value:node.value-right.value,shown:`${node.shown} ${op} ${right.shown}`};
+    }
+    return node;
+  }
+  if(!t.length) throw new Error('Введите пример');
+  const root=addSub();
+  if(i<t.length) throw new Error(t[i].type===')'?'Лишняя закрывающая скобка':'Проверьте запись примера');
+  return root;
+}
+
+function solveExample(exprStr){
+  let root;
+  try { root=parseExpression(exprStr); }
+  catch(e){ return {error:e.message}; }
+  const steps=[];
+  function walk(node){
+    if(node.type==='unary') return -walk(node.child);
+    if(node.type!=='bin') return node.value;
+    const a=walk(node.left), b=walk(node.right);
+    const left=fmtNum(a), right=fmtNum(b);
+    const result=renderBinaryStep(left,node.op,right);
+    if(result.error) throw new Error(result.error);
+    const value=node.op==='+'?a+b:node.op==='−'?a-b:node.op==='×'?a*b:a/b;
+    steps.push({left,right,op:node.op,value,html:result.html});
+    return value;
+  }
+  try{
+    const answer=walk(root);
+    let html='';
+    steps.forEach((step,index)=>{
+      html+=`<div class="card"><h3>Шаг ${index+1} · ${esc(step.left)} ${step.op} ${esc(step.right)}</h3>${step.html}<div class="note">Получили: <b>${esc(fmtNum(step.value))}</b></div></div>`;
+    });
+    if(!steps.length){html='<div class="card"><div class="note">В выражении нет арифметических действий.</div></div>';}
+    return {html,answer:fmtNum(answer)};
+  }catch(e){return {error:e.message};}
+}
+
+/* =========================================================
+   УРАВНЕНИЯ
+   ========================================================= */
+function splitTopLevel(s, ch){
+  const parts = [];
+  let depth = 0, cur = '';
+  for (const c of s){
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    if (c === ch && depth === 0){ parts.push(cur); cur = ''; }
+    else cur += c;
+  }
+  parts.push(cur);
+  return parts;
+}
+
+function parseLinear(input){
+  let s = input.replace(/\s+/g, '')
+    .replace(/[×·*]/g, '*')
+    .replace(/[÷:]/g, '/')
+    .replace(/[−–—]/g, '-')
+    .replace(/,/g, '.')
+    .replace(/[хХ]/g, 'x');
+
+  let i = 0;
+
+  function parseExpr(){
+    let v = parseTerm();
+    while (i < s.length && (s[i] === '+' || s[i] === '-')){
+      const op = s[i++];
+      const r = parseTerm();
+      v = op === '+'
+        ? { a: v.a + r.a, b: v.b + r.b }
+        : { a: v.a - r.a, b: v.b - r.b };
+    }
+    return v;
+  }
+
+  function parseTerm(){
+    let v = parseFactor();
+    while (i < s.length){
+      // Поддерживаем как явное умножение (*), так и запись без знака:
+      // 3x, 2(x - 3), (x + 1)(x - 2).
+      let op;
+      if (s[i] === '*' || s[i] === '/') op = s[i++];
+      else if (s[i] === '(' || s[i] === 'x' || /[0-9.]/.test(s[i])) op = '*';
+      else break;
+
+      const r = parseFactor();
+      if (op === '*'){
+        if (v.a !== 0 && r.a !== 0) throw new Error('Уравнение не является линейным');
+        v = { a: v.a * r.b + r.a * v.b, b: v.b * r.b };
+      } else {
+        if (r.a !== 0) throw new Error('Деление на выражение с x');
+        if (r.b === 0) throw new Error('Деление на ноль');
+        v = { a: v.a / r.b, b: v.b / r.b };
+      }
+    }
+    return v;
+  }
+
+  function parseFactor(){
+    let sign = 1;
+    while (i < s.length && (s[i] === '+' || s[i] === '-')){
+      if (s[i] === '-') sign = -sign;
+      i++;
+    }
+    let v;
+    if (s[i] === '('){
+      i++;
+      v = parseExpr();
+      if (s[i] !== ')') throw new Error('Не закрыта скобка');
+      i++;
+    } else {
+      let j = i;
+      while (j < s.length && /[0-9.]/.test(s[j])) j++;
+      if (j > i){
+        const num = parseFloat(s.slice(i, j));
+        if (isNaN(num)) throw new Error('Ошибка в записи числа');
+        i = j;
+        v = { a: 0, b: num };
+      } else if (s[i] === 'x'){
+        i++;
+        v = { a: 1, b: 0 };
+      } else {
+        throw new Error('Непонятный символ: ' + (s[i] || 'конец'));
+      }
+    }
+    return { a: v.a * sign, b: v.b * sign };
+  }
+
+  const res = parseExpr();
+  if (i < s.length) throw new Error('Лишние символы: ' + s.slice(i));
+  return res;
+}
+
+function fmtLinear(L){
+  const a = L.a, b = L.b;
+  if (Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) return '0';
+  let s = '';
+  if (Math.abs(a) > 1e-12){
+    if (Math.abs(a - 1) < 1e-12) s = 'x';
+    else if (Math.abs(a + 1) < 1e-12) s = MINUS + 'x';
+    else s = dispNum(a) + 'x';
+  }
+  if (Math.abs(b) > 1e-12){
+    if (s === '') s = dispNum(b);
+    else s += (b > 0 ? ' + ' : ' ' + MINUS + ' ') + dispNum(Math.abs(b));
+  }
+  return s;
+}
+
+function coefStr(a){
+  if (Math.abs(a - 1) < 1e-12) return 'x';
+  if (Math.abs(a + 1) < 1e-12) return MINUS + 'x';
+  return dispNum(a) + 'x';
+}
+
+function solveEquation(raw){
+  const src = raw.trim();
+  if (!src) throw new Error('Введите уравнение');
+
+  const parts = splitTopLevel(src, '=');
+  if (parts.length !== 2) throw new Error('В уравнении должен быть ровно один знак «=»');
+
+  const L = parseLinear(parts[0]);
+  const R = parseLinear(parts[1]);
+  const steps = [];
+  let stepNo = 1;
+  const addStep = (title, equation, note = '', workHtml = '') => {
+    steps.push(`<div class="eq-step"><div class="eq-step-title">${stepNo++}. ${title}</div>${note ? `<div class="note">${note}</div>` : ''}<div class="eqline">${esc(equation)}</div>${workHtml}</div>`);
+  };
+
+  addStep('Исходное уравнение', src);
+
+  const leftSimple = fmtLinear(L);
+  const rightSimple = fmtLinear(R);
+  const simpleEquation = `${leftSimple} = ${rightSimple}`;
+  const needSimplify = parts[0].includes('(') || parts[1].includes('(')
+    || (parts[0].match(/[+\-−]/g) || []).length > 0
+    || (parts[1].match(/[+\-−]/g) || []).length > 0;
+  if (needSimplify) {
+    addStep('Раскроем скобки и приведём подобные', simpleEquation,
+      'Умножаем число перед скобками на каждое слагаемое внутри скобок.');
+  }
+
+  const a = L.a - R.a;
+  const b = R.b - L.b;
+  const aClean = Math.abs(a - Math.round(a)) < 1e-9 ? Math.round(a) : a;
+  const bClean = Math.abs(b - Math.round(b)) < 1e-9 ? Math.round(b) : b;
+
+  if (Math.abs(aClean) < 1e-12) {
+    const result = Math.abs(bClean) < 1e-12
+      ? `<div class="answer-line" style="color:var(--accent)">x — любое число</div><div class="note">Равенство верно при любом значении x.</div>`
+      : `<div class="answer-line" style="color:var(--red)">Корней нет</div><div class="note">Получилось неверное равенство чисел.</div>`;
+    return `<div class="card"><h3>Решение по шагам</h3><div class="eq-work">${steps.join('')}</div></div><div class="card"><h3>Ответ</h3>${result}</div>`;
+  }
+
+  const leftTerms = [coefStr(L.a)];
+  if (Math.abs(R.a) > 1e-12) leftTerms.push((R.a > 0 ? MINUS : '+') + ' ' + coefStr(Math.abs(R.a)));
+  const rightTerms = [dispNum(R.b)];
+  if (Math.abs(L.b) > 1e-12) rightTerms.push((L.b > 0 ? MINUS : '+') + ' ' + dispNum(Math.abs(L.b)));
+
+  let transferWork = '';
+  // Показываем числовое действие при переносе свободных членов настоящим столбиком.
+  if (Math.abs(L.b) > 1e-12 && R.b >= 0) {
+    const numeric = L.b > 0
+      ? renderSubtraction(String(R.b), String(L.b), R.b < L.b)
+      : renderAddition(String(R.b), String(Math.abs(L.b)), false);
+    transferWork = `<div class="note">Числовое вычисление:</div>${numeric.html}`;
+  }
+  addStep('Перенесём слагаемые', `${leftTerms.join(' ')} = ${rightTerms.join(' ')}`,
+    'Слагаемые с x переносим влево, числа — вправо. При переносе знак меняется.', transferWork);
+
+  const coefText = (Math.abs(aClean - 1) < 1e-12) ? 'x' : coefStr(aClean);
+  addStep('Приведём подобные слагаемые', `${coefText} = ${dispNum(bClean)}`);
+
+  if (Math.abs(aClean - 1) > 1e-12) {
+    const division = renderDivision(String(Math.abs(bClean)), String(Math.abs(aClean)));
+    addStep('Разделим обе части на коэффициент при x',
+      `x = ${dispNum(bClean)} : ${dispNum(aClean)}`,
+      'Выполним деление уголком, как в обычном примере.', division.html);
+  }
+
+  const ans = bClean / aClean;
+  const ansStr = dispNum(Math.abs(ans - Math.round(ans)) < 1e-9 ? Math.round(ans) : ans);
+  addStep('Получили ответ', `x = ${ansStr}`);
+
+  const checkLeft = dispNum(L.a * ans + L.b);
+  const checkRight = dispNum(R.a * ans + R.b);
+  return `<div class="card"><h3>Решение столбиком</h3><div class="eq-work">${steps.join('')}</div></div>
+    <div class="card"><h3>Проверка</h3><div class="note">Подставим найденное значение в исходное уравнение.</div>
+      <div class="eqline">Левая часть: ${esc(checkLeft)}</div><div class="eqline">Правая часть: ${esc(checkRight)}</div></div>`;
+}
+
+/* =========================================================
+   ИНТЕРФЕЙС: КАЛЬКУЛЯТОР
+   ========================================================= */
+const exprEl = document.getElementById('calc-expr');
+const resultsEl = document.getElementById('calc-results');
+let expr = '';
+let justEvaluated = false;
+
+const OPS = ['+', '−', '×', '÷'];
+const BRACKETS = ['(', ')'];
+
+function renderExpr(){
+  exprEl.textContent = expr === '' ? '0' : expr;
+  exprEl.classList.toggle('small', expr.length > 12);
+}
+
+function evaluate(){
+  if (!expr) return;
+  if (OPS.includes(expr.slice(-1))){
+    expr = expr.slice(0, -1);
+    renderExpr();
+    if (!expr) return;
+  }
+  const res = solveExample(expr);
+  if (res.error){
+    resultsEl.innerHTML = `<div class="card"><div class="err">${esc(res.error)}</div></div>`;
+    return;
+  }
+  let html = res.html;
+  if (res.answer !== ''){
+    html += `<div class="card"><h3>Ответ</h3><div class="answer-line">${esc(expr)} = ${esc(res.answer)}</div></div>`;
+  }
+  resultsEl.innerHTML = html;
+  justEvaluated = true;
+}
+
+function press(k){
+  if (k === 'C'){
+    expr = '';
+    resultsEl.innerHTML = '';
+    justEvaluated = false;
+    renderExpr();
+    return;
+  }
+  if (k === 'back'){
+    expr = expr.slice(0, -1);
+    justEvaluated = false;
+    renderExpr();
+    return;
+  }
+  if (k === '='){
+    evaluate();
+    return;
+  }
+
+  // после вычисления начинаем новый пример при вводе цифры
+  if (justEvaluated && (!OPS.includes(k) && k !== ')')){
+    expr = '';
+    resultsEl.innerHTML = '';
+    justEvaluated = false;
+  }
+
+  if (BRACKETS.includes(k)){
+    if (k === '(' && expr && /[0-9.)]$/.test(expr)) expr += '×';
+    if (k === ')' && (!expr || OPS.includes(expr.slice(-1)) || expr.slice(-1) === '(')) return;
+    expr += k;
+    justEvaluated = false;
+    renderExpr();
+    return;
+  }
+
+  if (OPS.includes(k)){
+    if (expr === '' || expr.slice(-1) === '(') { if (k === '−' && expr.slice(-1) === '(') expr += k; return; }
+    if (OPS.includes(expr.slice(-1))){
+      expr = expr.slice(0, -1) + k;
+    } else {
+      expr += k;
+    }
+    justEvaluated = false;
+    renderExpr();
+    return;
+  }
+
+  if (k === '.'){
+    // в текущем числе уже есть точка?
+    const lastNum = expr.split(/[+\-−×÷()]/).pop();
+    if (lastNum.includes('.')) return;
+    if (lastNum === '') expr += '0';
+    expr += '.';
+    justEvaluated = false;
+    renderExpr();
+    return;
+  }
+
+  // цифра
+  const lastNum = expr.split(/[+\-−×÷()]/).pop();
+  if (lastNum === '0') expr = expr.slice(0, -1);
+  if (expr.length > 30) return;
+  expr += k;
+  justEvaluated = false;
+  renderExpr();
+}
+
+document.querySelectorAll('.key').forEach(btn => {
+  btn.addEventListener('click', () => press(btn.dataset.k));
+});
+
+/* =========================================================
+   ИНТЕРФЕЙС: УРАВНЕНИЯ
+   ========================================================= */
+const eqInput = document.getElementById('eq-input');
+const eqResults = document.getElementById('eq-results');
+
+document.querySelectorAll('.sym[data-s]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const s = btn.dataset.s;
+    const pos = eqInput.selectionStart ?? eqInput.value.length;
+    eqInput.value = eqInput.value.slice(0, pos) + s + eqInput.value.slice(eqInput.selectionEnd ?? pos);
+    eqInput.focus();
+    eqInput.setSelectionRange(pos + s.length, pos + s.length);
+  });
+});
+
+document.querySelectorAll('.ex').forEach(btn => {
+  btn.addEventListener('click', () => {
+    eqInput.value = btn.textContent;
+    solveEq();
+  });
+});
+
+function solveEq(){
+  const val = eqInput.value;
+  try {
+    eqResults.innerHTML = solveEquation(val);
+  } catch(e){
+    eqResults.innerHTML = `<div class="card"><div class="err">Ошибка: ${esc(e.message)}</div></div>`;
+  }
+}
+
+document.getElementById('eq-solve').addEventListener('click', solveEq);
+eqInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); eqInput.blur(); solveEq(); }
+});
+
+/* =========================================================
+   ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+   ========================================================= */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'eq' && eqResults.children.length === 0){
+      solveEq();
+    }
+  });
+});
+
+/* =========================================================
+   СТАРТ
+   ========================================================= */
+renderExpr();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(err => {
+      console.warn('Service worker не зарегистрирован:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
