@@ -58,6 +58,7 @@ main{flex:1; min-height:0; display:flex; flex-direction:column;}
 .panel.active{display:flex}
 
 .scroll{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 12px 12px;}
+.scroll > .examples { margin-top: 4px; margin-bottom: 10px; }
 
 /* ---------- calculator display ---------- */
 .display{
@@ -88,20 +89,20 @@ main{flex:1; min-height:0; display:flex; flex-direction:column;}
 .key.eq{background:var(--green); color:#fff; font-weight:700}
 .key.zero{grid-column:span 2}
 
-/* ---------- power row (calculator & equations) ---------- */
+/* ---------- power row ---------- */
 .powrow{
   flex-shrink:0; display:flex; gap:6px; padding:6px 12px 8px;
   overflow-x:auto; -webkit-overflow-scrolling:touch;
   scrollbar-width:none;
 }
 .powrow::-webkit-scrollbar{display:none}
-.pwk, .pwsym{
+.pwk{
   flex:0 0 auto; min-width:44px; height:38px; padding:0 10px;
   border:none; background:var(--line); color:var(--text);
   border-radius:10px; font-family:var(--mono); font-size:15px; font-weight:700;
   transition:transform .06s;
 }
-.pwk:active, .pwsym:active{transform:scale(.94); filter:brightness(.9)}
+.pwk:active{transform:scale(.94); filter:brightness(.9)}
 
 /* ---------- cards ---------- */
 .card{ background:var(--card); border-radius:16px; padding:14px 16px; margin-bottom:10px; }
@@ -151,28 +152,16 @@ main{flex:1; min-height:0; display:flex; flex-direction:column;}
   -webkit-overflow-scrolling:touch;
 }
 
-/* ---------- equation input ---------- */
-.eq-input{
-  width:100%; border:1.5px solid var(--line); background:var(--card); color:var(--text);
-  border-radius:14px; padding:14px 16px; font-size:22px; font-family:var(--mono);
-  outline:none; -webkit-appearance:none; font-variant-numeric:tabular-nums;
-}
-.eq-input:focus{border-color:var(--accent)}
-.symrow{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
-.sym{
-  flex:1; min-width:44px; border:none; background:var(--card); color:var(--text);
-  font-family:var(--mono); font-size:19px; font-weight:600; padding:11px 0;
-  border-radius:11px; transition:transform .06s;
-}
-.sym:active{transform:scale(.94); filter:brightness(.9)}
-.sym.primary{background:var(--accent); color:#fff}
+/* ---------- examples chips ---------- */
 .examples{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
 .ex{
   border:none; background:var(--card); color:var(--accent);
   font-family:var(--mono); font-size:14px; padding:8px 11px;
-  border-radius:10px; font-weight:600;
+  border-radius:10px; font-weight:600; white-space:nowrap;
 }
 .ex:active{filter:brightness(.9)}
+.scroll > .examples { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.scroll > .examples::-webkit-scrollbar { display:none; }
 </style>
 </head>
 <body>
@@ -208,72 +197,83 @@ main{flex:1; min-height:0; display:flex; flex-direction:column;}
       <button class="pwk" data-p="^9">x⁹</button>
       <button class="pwk" data-p="^10">x¹⁰</button>
     </div>
-<div class="keypad">
-  <button class="key fn" data-k="C">C</button>
-  <button class="key fn" data-k="back">⌫</button>
-  <button class="key fn" data-k="(">(</button>
-  <button class="key fn" data-k=")">)</button>
-  <button class="key" data-k="7">7</button>
-  <button class="key" data-k="8">8</button>
-  <button class="key" data-k="9">9</button>
-  <button class="key op" data-k="÷">÷</button>
-  <button class="key" data-k="4">4</button>
-  <button class="key" data-k="5">5</button>
-  <button class="key" data-k="6">6</button>
-  <button class="key op" data-k="×">×</button>
-  <button class="key" data-k="1">1</button>
-  <button class="key" data-k="2">2</button>
-  <button class="key" data-k="3">3</button>
-  <button class="key op" data-k="−">−</button>
-  <button class="key" data-k="0">0</button>
-  <button class="key" data-k=".">.</button>
-  <button class="key op" data-k="+">+</button>
-  <button class="key eq" data-k="=">=</button>
-</div>
+    <div class="keypad">
+      <button class="key fn" data-k="C">C</button>
+      <button class="key fn" data-k="back">⌫</button>
+      <button class="key fn" data-k="(">(</button>
+      <button class="key fn" data-k=")">)</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key op" data-k="÷">÷</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key op" data-k="×">×</button>
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key op" data-k="−">−</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key" data-k=".">.</button>
+      <button class="key op" data-k="+">+</button>
+      <button class="key eq" data-k="=">=</button>
+    </div>
   </section>
 
   <!-- ================= EQUATION ================= -->
   <section class="panel" id="panel-eq">
     <div class="scroll">
-      <div class="card">
-        <h3>Введите уравнение</h3>
-        <input id="eq-input" class="eq-input" type="text" inputmode="text"
-               autocomplete="off" autocorrect="off" autocapitalize="off"
-               spellcheck="false" enterkeyhint="done" placeholder="3x + 5 = 20" value="3x + 5 = 20">
-        <div class="symrow">
-          <button class="sym" data-s="x">x</button>
-          <button class="sym" data-s="+">+</button>
-          <button class="sym" data-s="−">−</button>
-          <button class="sym" data-s="×">×</button>
-          <button class="sym" data-s="÷">÷</button>
-          <button class="sym" data-s="(">(</button>
-          <button class="sym" data-s=")">)</button>
-          <button class="sym" data-s="=">=</button>
-        </div>
-        <div class="powrow" style="padding-left:0;padding-right:0">
-          <button class="pwsym" data-s="^2">x²</button>
-          <button class="pwsym" data-s="^3">x³</button>
-          <button class="pwsym" data-s="^4">x⁴</button>
-          <button class="pwsym" data-s="^5">x⁵</button>
-          <button class="pwsym" data-s="^6">x⁶</button>
-          <button class="pwsym" data-s="^7">x⁷</button>
-          <button class="pwsym" data-s="^8">x⁸</button>
-          <button class="pwsym" data-s="^9">x⁹</button>
-          <button class="pwsym" data-s="^10">x¹⁰</button>
-        </div>
-        <div class="symrow" style="margin-top:10px">
-          <button class="sym primary" id="eq-solve">Решить</button>
-        </div>
-        <div class="examples">
-          <button class="ex">3x + 5 = 20</button>
-          <button class="ex">2(x − 3) = 10</button>
-          <button class="ex">5x − 8 = 2x + 7</button>
-          <button class="ex">x^2 = 25</button>
-          <button class="ex">x^3 = 27</button>
-          <button class="ex">x^2 + 5 = 30</button>
-        </div>
+      <div class="examples" id="eq-examples">
+        <button class="ex" data-eq="3x + 5 = 20">3x + 5 = 20</button>
+        <button class="ex" data-eq="2(x − 3) = 10">2(x − 3) = 10</button>
+        <button class="ex" data-eq="5x − 8 = 2x + 7">5x − 8 = 2x + 7</button>
+        <button class="ex" data-eq="x^2 = 25">x² = 25</button>
+        <button class="ex" data-eq="x^3 = 27">x³ = 27</button>
+        <button class="ex" data-eq="x^2 + 5 = 30">x² + 5 = 30</button>
+      </div>
+      <div class="display">
+        <div class="expr" id="eq-expr">3x + 5 = 20</div>
       </div>
       <div id="eq-results"></div>
+    </div>
+
+    <div class="powrow" id="eq-powrow">
+      <button class="pwk" data-p="^">xʸ</button>
+      <button class="pwk" data-p="^2">x²</button>
+      <button class="pwk" data-p="^3">x³</button>
+      <button class="pwk" data-p="^4">x⁴</button>
+      <button class="pwk" data-p="^5">x⁵</button>
+      <button class="pwk" data-p="^6">x⁶</button>
+      <button class="pwk" data-p="^7">x⁷</button>
+      <button class="pwk" data-p="^8">x⁸</button>
+      <button class="pwk" data-p="^9">x⁹</button>
+      <button class="pwk" data-p="^10">x¹⁰</button>
+    </div>
+
+    <div class="keypad">
+      <button class="key fn" data-eqk="C">C</button>
+      <button class="key fn" data-eqk="back">⌫</button>
+      <button class="key fn" data-eqk="(">(</button>
+      <button class="key fn" data-eqk=")">)</button>
+      <button class="key" data-eqk="7">7</button>
+      <button class="key" data-eqk="8">8</button>
+      <button class="key" data-eqk="9">9</button>
+      <button class="key op" data-eqk="÷">÷</button>
+      <button class="key" data-eqk="4">4</button>
+      <button class="key" data-eqk="5">5</button>
+      <button class="key" data-eqk="6">6</button>
+      <button class="key op" data-eqk="×">×</button>
+      <button class="key" data-eqk="1">1</button>
+      <button class="key" data-eqk="2">2</button>
+      <button class="key" data-eqk="3">3</button>
+      <button class="key op" data-eqk="−">−</button>
+      <button class="key fn" data-eqk="x">x</button>
+      <button class="key" data-eqk="0">0</button>
+      <button class="key" data-eqk=".">.</button>
+      <button class="key op" data-eqk="+">+</button>
+      <button class="key eq" data-eqk="=" style="grid-column:span 2">=</button>
+      <button class="key eq" data-eqk="solve" style="grid-column:span 2">Решить</button>
     </div>
   </section>
 </main>
@@ -294,7 +294,6 @@ function fmtNum(n){
 }
 function dispNum(n){ return fmtNum(n).replace(/-/g, MINUS); }
 
-/* супрескрипты для отображения */
 const SUPS = ['⁰','¹','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];
 function supNum(n){
   return String(n).split('').map(c => c === '-' ? '⁻' : SUPS[+c]).join('');
@@ -702,7 +701,7 @@ function renderDivision(aStr, bStr){
 }
 
 /* =========================================================
-   ВОЗВЕДЕНИЕ В СТЕПЕНЬ (пошагово)
+   ВОЗВЕДЕНИЕ В СТЕПЕНЬ
    ========================================================= */
 function renderPower(baseStr, expStr){
   const base = Number(baseStr);
@@ -744,7 +743,6 @@ function renderPower(baseStr, expStr){
     };
   }
 
-  // exp > 0, целое
   const baseDisp = dispNum(base);
   const needsParens = base < 0;
   const factorStr = needsParens ? `(${baseDisp})` : baseDisp;
@@ -776,7 +774,7 @@ function renderPower(baseStr, expStr){
 }
 
 /* =========================================================
-   РЕНДЕР ТАБЛИЦЫ СТОЛБИКОМ
+   ТАБЛИЦА СТОЛБИКОМ
    ========================================================= */
 function colTable(rows, cols){
   let h = `<div class="colwrap"><div class="ctable" style="--cols:${cols}">`;
@@ -852,7 +850,6 @@ function tokenizeExpression(source){
     } else if('+-×÷()^'.includes(c)){raw.push({type:c,value:c});i++;}
     else throw new Error('Недопустимый символ: '+c);
   }
-  // Разрешаем запись вида 2(3+4) как 2×(3+4).
   const tokens=[];
   for(let k=0;k<raw.length;k++){
     const prev=tokens[tokens.length-1], cur=raw[k];
@@ -957,7 +954,7 @@ function solveExample(exprStr){
 }
 
 /* =========================================================
-   УРАВНЕНИЯ — ЛИНЕЙНЫЙ РЕШАТЕЛЬ (как раньше)
+   УРАВНЕНИЯ — ЛИНЕЙНЫЙ РЕШАТЕЛЬ
    ========================================================= */
 function splitTopLevel(s, ch){
   const parts = [];
@@ -1331,7 +1328,6 @@ function solveQuadraticSteps(existingSteps, startNo, src, A, B, C){
     steps.push(`<div class="eq-step"><div class="eq-step-title">${stepNo++}. ${title}</div>${note ? `<div class="note">${note}</div>` : ''}<div class="eqline">${esc(equation)}</div></div>`);
   };
 
-  // Приведём к каноническому виду
   const fmtQuad = () => {
     let s = '';
     s += fmtPolyTerm(Math.abs(A), 2);
@@ -1365,19 +1361,12 @@ function solveQuadraticSteps(existingSteps, startNo, src, A, B, C){
   const sqrtD = Math.sqrt(D);
   const x1 = (-B + sqrtD) / twoA;
   const x2 = (-B - sqrtD) / twoA;
-  const fmtRoot = (num, sign, sqrtStr) => {
-    const numStr = dispNum(-B) + (sign === '+' ? ' + ' : ' ' + MINUS + ' ') + sqrtStr;
-    const val = (sign === '+' ? (-B + sqrtD) : (-B - sqrtD)) / twoA;
-    const disp = Math.abs(val - Math.round(val)) < 1e-9 ? String(Math.round(val)) : dispNum(Number(val.toFixed(6)));
-    return `${numStr} / ${dispNum(twoA)} = ${disp}`;
-  };
   const sqrtStr = Number.isInteger(sqrtD) ? dispNum(sqrtD) : `√${dispNum(D)}`;
   addStep('D > 0', 'x₁,₂ = (−b ± √D) / (2a)');
-  addStep('Найдём x₁', `x₁ = (${dispNum(-B)} + ${sqrtStr}) / ${dispNum(twoA)} = ${fmtRoot(0,'+',sqrtStr).split(' = ').pop()}`);
-  addStep('Найдём x₂', `x₂ = (${dispNum(-B)} ${MINUS} ${sqrtStr}) / ${dispNum(twoA)} = ${fmtRoot(0,'−',sqrtStr).split(' = ').pop()}`);
-
   const x1s = Math.abs(x1 - Math.round(x1)) < 1e-9 ? String(Math.round(x1)) : dispNum(Number(x1.toFixed(6)));
   const x2s = Math.abs(x2 - Math.round(x2)) < 1e-9 ? String(Math.round(x2)) : dispNum(Number(x2.toFixed(6)));
+  addStep('Найдём x₁', `x₁ = (${dispNum(-B)} + ${sqrtStr}) / ${dispNum(twoA)} = ${x1s}`);
+  addStep('Найдём x₂', `x₂ = (${dispNum(-B)} ${MINUS} ${sqrtStr}) / ${dispNum(twoA)} = ${x2s}`);
   return `<div class="card"><h3>Решение по шагам</h3><div class="eq-work">${steps.join('')}</div></div><div class="card"><h3>Ответ</h3><div class="answer-line">x₁ = ${x1s}, x₂ = ${x2s}</div></div>`;
 }
 
@@ -1391,7 +1380,6 @@ function solvePowerEquation(src){
   try { R = parsePowerExpr(parts[1]); }
   catch(e){ throw new Error('Правая часть: ' + e.message); }
 
-  // L - R = 0
   const D = (() => {
     const terms = { ...L.terms };
     for (const [p, c] of Object.entries(R.terms)) terms[p] = (terms[p] || 0) - c;
@@ -1405,7 +1393,6 @@ function solvePowerEquation(src){
   terms.sort((a, b) => b.pow - a.pow);
   const c = Math.abs(D.const) > 1e-9 ? D.const : 0;
 
-  // Начальные шаги
   const steps = [];
   let stepNo = 1;
   const addStep = (title, equation, note = '') => {
@@ -1413,7 +1400,6 @@ function solvePowerEquation(src){
   };
   addStep('Исходное уравнение', src);
 
-  // Нет x вообще
   if (terms.length === 0){
     const ok = Math.abs(c) < 1e-9;
     const result = ok
@@ -1422,7 +1408,6 @@ function solvePowerEquation(src){
     return `<div class="card"><h3>Решение по шагам</h3><div class="eq-work">${steps.join('')}</div></div><div class="card"><h3>Ответ</h3>${result}</div>`;
   }
 
-  // Только линейные степени (x^1)
   if (terms.every(t => t.pow === 1)){
     const a = terms[0].coef;
     const x = -c / a;
@@ -1437,7 +1422,6 @@ function solvePowerEquation(src){
     return `<div class="card"><h3>Решение по шагам</h3><div class="eq-work">${steps.join('')}</div></div><div class="card"><h3>Ответ</h3><div class="answer-line">x = ${xStr}</div></div>`;
   }
 
-  // Одна степень: coef·x^n + c = 0
   if (terms.length === 1){
     const { pow, coef } = terms[0];
     const rhs = -c / coef;
@@ -1449,7 +1433,6 @@ function solvePowerEquation(src){
     return solveNthPowerSteps(steps, stepNo, src, pow, rhs);
   }
 
-  // Квадратное: ax² + bx + c = 0
   if (terms.length === 2 && terms[0].pow === 2 && terms[1].pow === 1){
     return solveQuadraticSteps(steps, stepNo, src, terms[0].coef, terms[1].coef, c);
   }
@@ -1508,48 +1491,30 @@ function evaluate(){
 
 function press(k){
   if (k === 'C'){
-    expr = '';
-    resultsEl.innerHTML = '';
-    justEvaluated = false;
-    renderExpr();
+    expr = ''; resultsEl.innerHTML = ''; justEvaluated = false; renderExpr();
     return;
   }
   if (k === 'back'){
-    expr = expr.slice(0, -1);
-    justEvaluated = false;
-    renderExpr();
+    expr = expr.slice(0, -1); justEvaluated = false; renderExpr();
     return;
   }
-  if (k === '='){
-    evaluate();
-    return;
-  }
+  if (k === '='){ evaluate(); return; }
 
   if (justEvaluated && (!OPS.includes(k) && k !== ')')){
-    expr = '';
-    resultsEl.innerHTML = '';
-    justEvaluated = false;
+    expr = ''; resultsEl.innerHTML = ''; justEvaluated = false;
   }
 
   if (BRACKETS.includes(k)){
     if (k === '(' && expr && /[0-9.)]$/.test(expr)) expr += '×';
     if (k === ')' && (!expr || OPS.includes(expr.slice(-1)) || expr.slice(-1) === '(')) return;
-    expr += k;
-    justEvaluated = false;
-    renderExpr();
-    return;
+    expr += k; justEvaluated = false; renderExpr(); return;
   }
 
   if (OPS.includes(k)){
     if (expr === '' || expr.slice(-1) === '(') { if (k === '−' && expr.slice(-1) === '(') expr += k; return; }
-    if (OPS.includes(expr.slice(-1))){
-      expr = expr.slice(0, -1) + k;
-    } else {
-      expr += k;
-    }
-    justEvaluated = false;
-    renderExpr();
-    return;
+    if (OPS.includes(expr.slice(-1))) expr = expr.slice(0, -1) + k;
+    else expr += k;
+    justEvaluated = false; renderExpr(); return;
   }
 
   if (k === '.'){
@@ -1557,30 +1522,24 @@ function press(k){
     if (lastNum.includes('.')) return;
     if (lastNum === '') expr += '0';
     expr += '.';
-    justEvaluated = false;
-    renderExpr();
-    return;
+    justEvaluated = false; renderExpr(); return;
   }
 
   const lastNum = expr.split(/[+\-−×÷()^]/).pop();
   if (lastNum === '0') expr = expr.slice(0, -1);
   if (expr.length > 60) return;
   expr += k;
-  justEvaluated = false;
-  renderExpr();
+  justEvaluated = false; renderExpr();
 }
 
-document.querySelectorAll('.key').forEach(btn => {
+document.querySelectorAll('#panel-calc .key').forEach(btn => {
   btn.addEventListener('click', () => press(btn.dataset.k));
 });
 
-/* Кнопки степеней в калькуляторе */
-document.querySelectorAll('.pwk').forEach(btn => {
+document.querySelectorAll('#calc-powrow .pwk').forEach(btn => {
   btn.addEventListener('click', () => {
     const p = btn.dataset.p;
-    const last = expr.slice(-1);
-    // Разрешаем: после цифры, точки, закрывающей скобки
-    if (!/[0-9).]$/.test(last)) return;
+    if (!/[0-9).]$/.test(expr.slice(-1))) return;
     expr += p;
     justEvaluated = false;
     renderExpr();
@@ -1590,38 +1549,116 @@ document.querySelectorAll('.pwk').forEach(btn => {
 /* =========================================================
    ИНТЕРФЕЙС: УРАВНЕНИЯ
    ========================================================= */
-const eqInput = document.getElementById('eq-input');
+const eqExprEl = document.getElementById('eq-expr');
 const eqResults = document.getElementById('eq-results');
+let eqExpr = '3x + 5 = 20';
+let eqJustSolved = false;
 
-document.querySelectorAll('.sym[data-s], .pwsym[data-s]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const s = btn.dataset.s;
-    const pos = eqInput.selectionStart ?? eqInput.value.length;
-    eqInput.value = eqInput.value.slice(0, pos) + s + eqInput.value.slice(eqInput.selectionEnd ?? pos);
-    eqInput.focus();
-    eqInput.setSelectionRange(pos + s.length, pos + s.length);
-  });
-});
-
-document.querySelectorAll('.ex').forEach(btn => {
-  btn.addEventListener('click', () => {
-    eqInput.value = btn.textContent;
-    solveEq();
-  });
-});
+function renderEqExpr(){
+  eqExprEl.textContent = eqExpr === '' ? '0' : eqExpr;
+  eqExprEl.classList.toggle('small', eqExpr.length > 12);
+}
 
 function solveEq(){
-  const val = eqInput.value;
   try {
-    eqResults.innerHTML = solveEquation(val);
+    eqResults.innerHTML = solveEquation(eqExpr);
+    eqJustSolved = true;
   } catch(e){
     eqResults.innerHTML = `<div class="card"><div class="err">Ошибка: ${esc(e.message)}</div></div>`;
+    eqJustSolved = false;
   }
 }
 
-document.getElementById('eq-solve').addEventListener('click', solveEq);
-eqInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter'){ e.preventDefault(); eqInput.blur(); solveEq(); }
+function pressEq(k){
+  if (k === 'C'){
+    eqExpr = ''; eqResults.innerHTML = ''; eqJustSolved = false; renderEqExpr();
+    return;
+  }
+  if (k === 'back'){
+    eqExpr = eqExpr.slice(0, -1); eqJustSolved = false; renderEqExpr();
+    return;
+  }
+  if (k === 'solve'){ if (eqExpr) solveEq(); return; }
+
+  // После решения при вводе «свежей» информации очищаем
+  if (eqJustSolved && !['+', '−', '×', '÷'].includes(k)){
+    eqExpr = ''; eqResults.innerHTML = ''; eqJustSolved = false;
+  }
+
+  // '=' — только один и не в начале
+  if (k === '='){
+    if (eqExpr === '') return;
+    if (eqExpr.includes('=')) return;
+  }
+
+  // Имплицитное умножение перед '('
+  if (k === '(' && eqExpr && /[0-9x)]$/.test(eqExpr)){
+    eqExpr += '×';
+  }
+
+  if (['+', '−', '×', '÷'].includes(k)){
+    if (eqExpr === '' || eqExpr.endsWith('=') || eqExpr.endsWith('(')){
+      if (k === '−' && (eqExpr === '' || eqExpr.endsWith('('))){
+        eqExpr += k; renderEqExpr();
+      }
+      return;
+    }
+    if (/[+\-−×÷^]$/.test(eqExpr)){
+      eqExpr = eqExpr.slice(0, -1) + k;
+    } else {
+      eqExpr += k;
+    }
+    eqJustSolved = false; renderEqExpr(); return;
+  }
+
+  if (k === '.'){
+    const lastNum = eqExpr.split(/[+\-−×÷()=^]/).pop();
+    if (lastNum.includes('.')) return;
+    if (lastNum === '') eqExpr += '0';
+    eqExpr += '.';
+    eqJustSolved = false; renderEqExpr(); return;
+  }
+
+  if (k === 'x'){
+    // x после цифры/)/x — имплицитное умножение
+    if (eqExpr && /[0-9x)]$/.test(eqExpr)) eqExpr += '×';
+    eqExpr += 'x';
+    eqJustSolved = false; renderEqExpr(); return;
+  }
+
+  // Цифры
+  if (/[0-9)]$/.test(eqExpr) && k >= '0' && k <= '9' && eqExpr.endsWith(')')) {
+    // ')5' → ')×5'
+    eqExpr += '×';
+  }
+  const lastNum = eqExpr.split(/[+\-−×÷()=^]/).pop();
+  if (lastNum === '0') eqExpr = eqExpr.slice(0, -1);
+  if (eqExpr.length > 60) return;
+  eqExpr += k;
+  eqJustSolved = false; renderEqExpr();
+}
+
+document.querySelectorAll('#panel-eq .key').forEach(btn => {
+  btn.addEventListener('click', () => pressEq(btn.dataset.eqk));
+});
+
+document.querySelectorAll('#eq-powrow .pwk').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.p;
+    if (!/[0-9x)]$/.test(eqExpr.slice(-1))) return;
+    eqExpr += p;
+    eqJustSolved = false;
+    renderEqExpr();
+  });
+});
+
+document.querySelectorAll('#eq-examples .ex').forEach(btn => {
+  btn.addEventListener('click', () => {
+    eqExpr = btn.dataset.eq;
+    eqJustSolved = false;
+    renderEqExpr();
+    solveEq();
+  });
 });
 
 /* =========================================================
@@ -1633,7 +1670,7 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
     document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
-    if (tab.dataset.tab === 'eq' && eqResults.children.length === 0){
+    if (tab.dataset.tab === 'eq' && eqResults.children.length === 0 && eqExpr){
       solveEq();
     }
   });
@@ -1643,6 +1680,7 @@ document.querySelectorAll('.tab').forEach(tab => {
    СТАРТ
    ========================================================= */
 renderExpr();
+renderEqExpr();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
